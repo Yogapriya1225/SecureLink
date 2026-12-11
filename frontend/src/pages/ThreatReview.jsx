@@ -17,7 +17,7 @@ export default function ThreatReview() {
     const [levelFilter, setLevelFilter] = useState("all");
     const [reviewedFilter, setReviewedFilter] = useState("all");
     const [editingThreat, setEditingThreat] = useState(null);
-    const [reviewLevel, setReviewLevel] = useState("Safe");
+    const [reviewLevel, setReviewLevel] = useState("Low Risk");
     const [reviewNote, setReviewNote] = useState("");
     const [saving, setSaving] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -75,7 +75,8 @@ export default function ThreatReview() {
 
     function openReview(item) {
         setEditingThreat(item);
-        setReviewLevel(item.threat_level || "Safe");
+        const validLevels = ["Low Risk", "Medium Risk", "High Risk", "Unknown"];
+        setReviewLevel(validLevels.includes(item.threat_level) ? item.threat_level : "Medium Risk");
         setReviewNote(item.review_note || "");
         setError("");
         setSuccess("");
@@ -170,7 +171,7 @@ export default function ThreatReview() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    {["all", "Safe", "Suspicious", "Malicious"].map((lvl) => (
+                    {["all", "Low Risk", "Medium Risk", "High Risk", "Unknown"].map((lvl) => (
                         <button
                             key={lvl}
                             type="button"
@@ -236,9 +237,10 @@ export default function ThreatReview() {
                                 onChange={(e) => setReviewLevel(e.target.value)}
                                 className="h-11 w-full rounded-xl border border-[#243129] bg-[#101512] px-3.5 text-sm text-[#F4F7F2] focus:border-[#B7F34A] focus:outline-none"
                             >
-                                <option value="Safe">Safe</option>
-                                <option value="Suspicious">Suspicious</option>
-                                <option value="Malicious">Malicious</option>
+                                <option value="Low Risk">Low Risk</option>
+                                <option value="Medium Risk">Medium Risk</option>
+                                <option value="High Risk">High Risk</option>
+                                <option value="Unknown">Unknown</option>
                             </select>
                         </div>
 

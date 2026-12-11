@@ -40,12 +40,9 @@ export default function AdminDashboard() {
 
                 if (threatsRes.status === "fulfilled") {
                     const list = threatsRes.value.data.data || [];
+                    const flaggedSet = new Set(["Medium Risk", "High Risk", "Suspicious", "Malicious", "Unknown"]);
                     setFlaggedThreats(
-                        list.filter(
-                            (t) =>
-                                t.threat_level === "Suspicious" ||
-                                t.threat_level === "Malicious"
-                        )
+                        list.filter((t) => flaggedSet.has(t.threat_level))
                     );
                 }
             } catch (err) {
@@ -60,8 +57,8 @@ export default function AdminDashboard() {
 
     const flaggedFromStats = Array.isArray(stats.threats)
         ? stats.threats
-              .filter(
-                  (t) => t._id === "Suspicious" || t._id === "Malicious"
+              .filter((t) =>
+                  ["Medium Risk", "High Risk", "Suspicious", "Malicious"].includes(t._id)
               )
               .reduce((sum, t) => sum + (t.count || 0), 0)
         : flaggedThreats.length;

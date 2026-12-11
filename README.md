@@ -111,3 +111,26 @@ Open `http://localhost:5173` in your browser.
 | `npm run build` | Build production bundle into `dist/` |
 | `npm run lint` | Run ESLint checks |
 | `npm run preview` | Preview production build locally |
+
+---
+
+## Deployment (Render + Netlify)
+
+### 1. Deploy Backend to Render
+- Uses [render.yaml](render.yaml) (`rootDir: backend`, `buildCommand: npm install`, `startCommand: npm start`, `healthCheckPath: /api/health`).
+- In Render **Environment Variables**, set:
+  - `MONGODB_URI`, `JWT_SECRET` (32+ chars), `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+  - `CLIENT_URL` = your Netlify URL (e.g., `https://your-app.netlify.app`)
+  - `BASE_URL` = your Render URL (e.g., `https://securelink-backend.onrender.com`)
+  - `TRUST_PROXY=1`, `GEMINI_API_KEY` (optional), `GEMINI_MODEL=gemini-3.5-flash-lite`
+- In MongoDB Atlas **Network Access**, allow Render's outbound IPs (or `0.0.0.0/0`).
+
+### 2. Deploy Frontend to Netlify
+- Uses [frontend/netlify.toml](frontend/netlify.toml) and [frontend/public/_redirects](frontend/public/_redirects) for SPA routing.
+- In Netlify site settings:
+  - **Base directory:** `frontend`
+  - **Build command:** `npm run build`
+  - **Publish directory:** `dist`
+- Set Netlify **Environment Variables**:
+  - `VITE_API_URL=https://<your-render-service>.onrender.com/api`
+  - `VITE_SHORT_URL_BASE=https://<your-render-service>.onrender.com`

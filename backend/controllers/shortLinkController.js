@@ -58,7 +58,9 @@ export const redirect = asyncHandler(async (req, res) => {
   const owner = await User.findById(link.user_id);
   if (!owner?.is_active) throw new ApiError(410, 'This short link is no longer available');
   const verdict = await currentVerdict(link.submission_id, link.original_url);
-  if (!verdict || verdict.threat_level === 'Malicious') throw new ApiError(403, 'Redirect blocked for safety');
+  if (!verdict || verdict.threat_level === 'High Risk' || verdict.threat_level === 'Malicious') {
+    throw new ApiError(403, 'Redirect blocked for safety');
+  }
   if (!/^https?:\/\//i.test(link.original_url)) throw new ApiError(403, 'Redirect blocked for safety');
 
   // A tracking failure must not break the redirect, but it is logged.

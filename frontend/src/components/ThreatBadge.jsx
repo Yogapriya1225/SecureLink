@@ -2,6 +2,7 @@ import {
     ShieldCheck,
     ShieldAlert,
     ShieldX,
+    HelpCircle,
     Clock,
     Loader2,
     CheckCircle2,
@@ -9,20 +10,40 @@ import {
 } from "lucide-react";
 
 const BADGE_STYLES = {
+    "low risk": {
+        icon: ShieldCheck,
+        classes: "border-[#83C94A]/30 bg-[#83C94A]/12 text-[#B7F34A]",
+        label: "Low Risk"
+    },
+    "medium risk": {
+        icon: ShieldAlert,
+        classes: "border-amber-500/30 bg-amber-500/12 text-amber-400",
+        label: "Medium Risk"
+    },
+    "high risk": {
+        icon: ShieldX,
+        classes: "border-red-500/30 bg-red-500/12 text-red-400",
+        label: "High Risk"
+    },
+    unknown: {
+        icon: HelpCircle,
+        classes: "border-sky-500/30 bg-sky-500/10 text-sky-300",
+        label: "Unknown"
+    },
     safe: {
         icon: ShieldCheck,
         classes: "border-[#83C94A]/30 bg-[#83C94A]/12 text-[#B7F34A]",
-        label: "Safe"
+        label: "Low Risk"
     },
     suspicious: {
         icon: ShieldAlert,
         classes: "border-amber-500/30 bg-amber-500/12 text-amber-400",
-        label: "Suspicious"
+        label: "Medium Risk"
     },
     malicious: {
         icon: ShieldX,
         classes: "border-red-500/30 bg-red-500/12 text-red-400",
-        label: "Malicious"
+        label: "High Risk"
     },
     completed: {
         icon: CheckCircle2,

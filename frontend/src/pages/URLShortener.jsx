@@ -135,9 +135,9 @@ export default function URLShortener() {
                 });
                 const createdSub = subRes.data.data;
                 const scanRes = await api.post(`/scans/${createdSub._id}`);
-                if (scanRes.data.analysis?.threat_level === "Malicious") {
+                if (["High Risk", "Malicious"].includes(scanRes.data.analysis?.threat_level)) {
                     throw new Error(
-                        "This URL was classified as Malicious and cannot be shortened."
+                        "This URL was classified as High Risk and cannot be shortened."
                     );
                 }
                 targetSubmissionId = createdSub._id;

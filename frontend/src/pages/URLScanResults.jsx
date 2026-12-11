@@ -120,7 +120,8 @@ export default function URLScanResults() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    {threat?._id && threat.threat_level !== "Malicious" && (
+                    {threat?._id &&
+                        !["High Risk", "Malicious"].includes(threat.threat_level) && (
                         <Link
                             to={`/app/short-links?submissionId=${id}`}
                             className="inline-flex items-center gap-2 rounded-xl border border-[#1F2A23] bg-[#141B17] px-4 py-2.5 text-xs font-semibold text-[#F4F7F2] transition hover:border-[#B7F34A]/40 hover:text-[#B7F34A]"

@@ -107,14 +107,14 @@ export default function Dashboard() {
         }
     }
 
-    const safeCount = threats.filter(
-        (item) => String(item.threat_level).toLowerCase() === "safe"
+    const safeCount = threats.filter((item) =>
+        ["low risk", "safe"].includes(String(item.threat_level).toLowerCase())
     ).length;
-    const suspiciousCount = threats.filter(
-        (item) => String(item.threat_level).toLowerCase() === "suspicious"
+    const suspiciousCount = threats.filter((item) =>
+        ["medium risk", "suspicious", "unknown"].includes(String(item.threat_level).toLowerCase())
     ).length;
-    const maliciousCount = threats.filter(
-        (item) => String(item.threat_level).toLowerCase() === "malicious"
+    const maliciousCount = threats.filter((item) =>
+        ["high risk", "malicious"].includes(String(item.threat_level).toLowerCase())
     ).length;
 
     if (loading) {
@@ -170,15 +170,15 @@ export default function Dashboard() {
                 />
 
                 <StatCard
-                    title="Safe URLs"
+                    title="Low Risk URLs"
                     value={safeCount}
-                    description="Classified as safe"
+                    description="No strong warning signs"
                     icon={ShieldCheck}
                     color="green"
                 />
 
                 <StatCard
-                    title="Suspicious URLs"
+                    title="Medium / Unknown"
                     value={suspiciousCount}
                     description="Require review"
                     icon={ShieldAlert}
@@ -186,9 +186,9 @@ export default function Dashboard() {
                 />
 
                 <StatCard
-                    title="Malicious URLs"
+                    title="High Risk URLs"
                     value={maliciousCount}
-                    description="High-risk threats"
+                    description="Confirmed or strong risk"
                     icon={ShieldX}
                     color="red"
                 />

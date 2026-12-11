@@ -69,8 +69,8 @@ async function main() {
   await check('get scan', 200, 'GET', `/api/scans/${goodScan.scan._id}`, { token: user });
   await check('list threats', 200, 'GET', '/api/threats', { token: user });
   await check('get threat', 200, 'GET', `/api/threats/${goodScan.analysis._id}`, { token: user });
-  await check('user cannot review', 403, 'PATCH', `/api/threats/${goodScan.analysis._id}`, { token: user, body: { threat_level: 'Safe' } });
-  await check('malicious short link refused', 403, 'POST', '/api/short-links', { token: user, body: { submission_id: bad._id } });
+  await check('user cannot review', 403, 'PATCH', `/api/threats/${goodScan.analysis._id}`, { token: user, body: { threat_level: 'Low Risk' } });
+  await check('high risk short link refused', 403, 'POST', '/api/short-links', { token: user, body: { submission_id: bad._id } });
 
   const alias = `t${stamp}`;
   const link = (await check('create short link', 201, 'POST', '/api/short-links', { token: user, body: { submission_id: good._id, custom_alias: alias } })).data;
@@ -101,9 +101,9 @@ async function main() {
     await check('list reports', 200, 'GET', '/api/reports', { token: user });
   }
 
-  await check('analyst marks Malicious', 200, 'PATCH', `/api/threats/${goodScan.analysis._id}`, { token: analyst, body: { threat_level: 'Malicious', review_note: 'smoke test' } });
+  await check('analyst marks High Risk', 200, 'PATCH', `/api/threats/${goodScan.analysis._id}`, { token: analyst, body: { threat_level: 'High Risk', review_note: 'smoke test' } });
   await check('redirect now blocked', 403, 'GET', `/s/${alias}`);
-  await check('analyst restores Safe', 200, 'PATCH', `/api/admin/threats/${goodScan.analysis._id}`, { token: admin, body: { threat_level: 'Safe' } });
+  await check('analyst restores Low Risk', 200, 'PATCH', `/api/admin/threats/${goodScan.analysis._id}`, { token: admin, body: { threat_level: 'Low Risk' } });
 
   await check('user blocked from admin', 403, 'GET', '/api/admin/users', { token: user });
   await check('analyst blocked from admin', 403, 'GET', '/api/admin/statistics', { token: analyst });

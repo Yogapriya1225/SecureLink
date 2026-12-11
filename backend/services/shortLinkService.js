@@ -19,7 +19,9 @@ export async function currentVerdict(submissionId, normalizedUrl) {
 export async function createShortLink({ userId, submission, alias, expiresAt }) {
   const verdict = await currentVerdict(submission._id, submission.normalized_url);
   if (!verdict) throw new ApiError(409, 'Scan this URL before creating a short link');
-  if (verdict.threat_level === 'Malicious') throw new ApiError(403, 'Short links cannot be created for Malicious URLs');
+  if (verdict.threat_level === 'High Risk' || verdict.threat_level === 'Malicious') {
+    throw new ApiError(403, 'Short links cannot be created for High Risk URLs');
+  }
 
   const base = { user_id: userId, submission_id: submission._id, original_url: submission.normalized_url, expires_at: expiresAt || null };
   // The unique index is the real guarantee; retry if a random code collides.
