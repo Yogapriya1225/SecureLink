@@ -1,0 +1,687 @@
+{
+  "info": {
+    "name": "SecureLink API",
+    "description": "Authentication: call Login, then send \"Authorization: Bearer <token>\" (Postman saves the token automatically).\n\nUSER: register -> submit URL -> scan -> short link -> open /s/code -> analytics -> report. PATCH /api/threats and /api/admin return 403.\n\nANALYST (created by admin): sees all submissions, threats and reports; can PATCH /api/threats/:id; /api/admin returns 403.\n\nADMIN (npm run seed:admin): manages users, analysts and classifications, and reads statistics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "submission_id",
+      "value": ""
+    },
+    {
+      "key": "scan_id",
+      "value": ""
+    },
+    {
+      "key": "analysis_id",
+      "value": ""
+    },
+    {
+      "key": "short_link_id",
+      "value": ""
+    },
+    {
+      "key": "short_code",
+      "value": ""
+    },
+    {
+      "key": "report_id",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /api/health - Server and database status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /api/auth/register - Register a normal user",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Asha\",\n  \"email\": \"asha@example.com\",\n  \"password\": \"ExamplePass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code < 300) { pm.collectionVariables.set('token', pm.response.json().token) }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/login - Log in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"asha@example.com\",\n  \"password\": \"ExamplePass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code < 300) { pm.collectionVariables.set('token', pm.response.json().token) }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/logout - Invalidate all tokens",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout",
+            "header": []
+          }
+        },
+        {
+          "name": "GET /api/auth/me - Current user",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "GET /api/profile - View profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profile",
+            "header": []
+          }
+        },
+        {
+          "name": "PUT /api/profile - Update profile",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/profile",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+91 90000 00000\",\n  \"organization\": \"My College\",\n  \"designation\": \"Student\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /api/profile - upload image",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/profile",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "profile_image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "URLs",
+      "item": [
+        {
+          "name": "POST /api/urls - Submit a URL",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/urls",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://example.com\",\n  \"submission_type\": \"manual\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code < 300) { pm.collectionVariables.set('submission_id', pm.response.json().data._id) }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/urls - History (page, limit, search, status)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/urls",
+            "header": []
+          }
+        },
+        {
+          "name": "GET /api/urls/{id} - One submission",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/urls/{{submission_id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "PUT /api/urls/{id} - Change submission type",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/urls/{{submission_id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"submission_type\": \"email\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/urls/{id} - Delete with related records",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/urls/{{submission_id}}",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Scans",
+      "item": [
+        {
+          "name": "POST /api/scans/{submission_id} - Scan a submission",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/scans/{{submission_id}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code < 300) { pm.collectionVariables.set('analysis_id', pm.response.json().analysis._id); pm.collectionVariables.set('scan_id', pm.response.json().scan._id) }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/scans - List scans",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/scans",
+            "header": []
+          }
+        },
+        {
+          "name": "GET /api/scans/{id} - One scan with result",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/scans/{{scan_id}}",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Threats",
+      "item": [
+        {
+          "name": "GET /api/threats - List (threat_level, reviewed, search)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/threats",
+            "header": []
+          }
+        },
+        {
+          "name": "GET /api/threats/{id} - One analysis",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/threats/{{analysis_id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "PATCH /api/threats/{id} - Review classification",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/threats/{{analysis_id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"threat_level\": \"Malicious\",\n  \"review_note\": \"Confirmed phishing page report\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Short links",
+      "item": [
+        {
+          "name": "POST /api/short-links - Create (optional custom_alias, expires_at)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/short-links",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"submission_id\": \"{{submission_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code < 300) { pm.collectionVariables.set('short_link_id', pm.response.json().data._id); pm.collectionVariables.set('short_code', pm.response.json().data.short_code) }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/short-links - List",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/short-links",
+            "header": []
+          }
+        },
+        {
+          "name": "GET /api/short-links/{id} - One link",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/short-links/{{short_link_id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "PATCH /api/short-links/{id} - Enable, disable, change expiry",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/short-links/{{short_link_id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/short-links/{id} - Delete",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/short-links/{{short_link_id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "GET /s/{short_code} - Redirect (302)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/s/{{short_code}}",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "GET /api/analytics/{short_link_id} - Clicks and breakdowns (days, page)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/analytics/{{short_link_id}}",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "POST /api/reports - Generate PDF report",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/reports",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"threat_analysis_id\": \"{{analysis_id}}\",\n  \"report_title\": \"Weekly check\",\n  \"report_type\": \"detailed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code < 300) { pm.collectionVariables.set('report_id', pm.response.json().data._id) }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/reports - History",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/reports",
+            "header": []
+          }
+        },
+        {
+          "name": "GET /api/reports/{id} - One report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/reports/{{report_id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "GET /api/reports/{id}/download - Download PDF",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/reports/{{report_id}}/download",
+            "header": []
+          }
+        },
+        {
+          "name": "PATCH /api/reports/{id} - Rename",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/reports/{{report_id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"report_title\": \"New title\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/reports/{id} - Delete",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/reports/{{report_id}}",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "GET /api/admin/users - List users (role, search)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/users",
+            "header": []
+          }
+        },
+        {
+          "name": "GET /api/admin/users/{id} - One user",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/users/{{user_id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "PATCH /api/admin/users/{id} - Change role or status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/admin/users/{{user_id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"analyst\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/admin/analysts - List analysts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/analysts",
+            "header": []
+          }
+        },
+        {
+          "name": "POST /api/admin/analysts - Create analyst",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/analysts",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi\",\n  \"email\": \"ravi@example.com\",\n  \"password\": \"ExamplePass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/admin/submissions - All submissions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/submissions",
+            "header": []
+          }
+        },
+        {
+          "name": "GET /api/admin/threats - All analyses",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/threats",
+            "header": []
+          }
+        },
+        {
+          "name": "PATCH /api/admin/threats/{id} - Manage classification",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/admin/threats/{{analysis_id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"threat_level\": \"Safe\",\n  \"review_note\": \"False positive\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/admin/statistics - Application statistics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/statistics",
+            "header": []
+          }
+        }
+      ]
+    }
+  ]
+}

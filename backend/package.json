@@ -1,0 +1,42 @@
+{
+  "name": "securelink-backend",
+  "version": "1.0.0",
+  "description": "SecureLink - URL Security & Phishing Detection Platform (backend)",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon --ignore ml/data --ignore ml/models server.js",
+    "start": "node server.js",
+    "train:ml": "node ml/scripts/trainModel.js",
+    "evaluate:ml": "node ml/scripts/evaluateModel.js",
+    "seed:admin": "node scripts/seedAdmin.js",
+    "test": "node --test",
+    "test:api": "node scripts/smokeTest.js"
+  },
+  "dependencies": {
+    "@tensorflow/tfjs": "^4.22.0",
+    "bcrypt": "^6.0.0",
+    "cloudinary": "^2.11.0",
+    "cors": "^2.8.6",
+    "csv-parse": "^7.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.2",
+    "multer": "^2.5.0",
+    "pdfkit": "^0.21.0",
+    "swagger-ui-express": "^5.0.1",
+    "tldts": "^7.6.6",
+    "ua-parser-js": "^1.0.42",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.19"
+  }
+}
